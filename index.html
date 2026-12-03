@@ -127,8 +127,8 @@ select{appearance:none;-webkit-appearance:none;max-width:60%;min-height:42px;bor
 .dealt{margin-top:16px}
 .nemcard{position:relative;border-radius:20px;padding:18px;overflow:hidden;background:radial-gradient(120% 120% at 100% 0%,rgba(255,120,120,.25),transparent 50%),linear-gradient(155deg,#8d1d26,#4a0f17 70%);box-shadow:0 18px 40px -14px rgba(200,50,59,.7),inset 0 0 0 1px rgba(255,255,255,.14)}
 .nemcard::after{content:"";position:absolute;right:-50px;bottom:-60px;width:200px;height:200px;border-radius:50%;border:2px solid rgba(255,200,200,.15);box-shadow:0 0 0 18px rgba(255,200,200,.05),0 0 0 40px rgba(255,200,200,.03)}
-.nemimg{margin:-18px -18px 14px;height:clamp(190px,52vw,260px);position:relative;background:#1a0508}
-.nemimg img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
+.nemimg{margin:-18px -18px 14px;aspect-ratio:16/10;position:relative;background:#1a0508}
+.nemimg img{width:100%;height:100%;object-fit:cover;display:block}
 .nemimg::after{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(to bottom,transparent,#871c25)}
 .nemcard .tag{font-size:13px;color:rgba(255,230,230,.8);font-weight:600}
 .nemcard .nn{font:700 clamp(28px,8.5vw,36px)/1.1 Cinzel,serif;margin:6px 0 12px;text-wrap:balance;position:relative;z-index:1}
@@ -419,7 +419,7 @@ const D=JSON.parse($('data').textContent);
 const EXPS=D.e.map(([id,name,wave,type])=>({id,name,wave,type}));
 const EXN=Object.fromEntries(EXPS.map(e=>[e.id,e.name]));
 const NEM=D.n.map(([id,name,ex,hp,diff,tier,f5,img])=>({id,name,ex,hp,diff,tier,f5:!!f5,img}));
-const IMG=n=>n.img?'https://aeonsend.wiki.gg/images/'+encodeURIComponent(n.img).replace(/%2C/g,','):'';
+const IMG=n=>n.img?'nemesis/'+encodeURIComponent(n.img):'';
 const MAGE=D.m.map(([id,name,ex,title])=>({id,name,ex,title}));
 const TYPES={G:'Gem',R:'Relic',S:'Spell'};
 const CARD=D.c.map(([id,name,ex,t,cost])=>({id,name,ex,type:TYPES[t],cost}));
@@ -493,7 +493,7 @@ $('randSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(
 const setupSelect=(id,val)=>`<select id="${id}" aria-label="Market setup">${Object.entries(SETUPS).map(([k,s])=>`<option value="${k}"${k===val?' selected':''}>${s.name}</option>`).join('')}</select>`;
 const pills=(attr,vals,isOn)=>`<div class="pills">${vals.map(([v,l])=>`<button class="pill${isOn(v)?' on':''}" ${attr}="${v}">${l}</button>`).join('')}</div>`;
 const nemHTML=(id,meta,rr)=>{const n=NEMI[id];if(!n)return '<div class="warn">No nemesis matches. Add more expansions in Collection.</div>';
-  return `<div class="nemcard">${n.img?`<div class="nemimg"><img src="${IMG(n)}" alt="${esc(n.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>`:''}${rr?`<button class="reroll" ${rr} aria-label="Reroll nemesis">↻</button>`:''}<span class="tag">${meta||'Nemesis'}</span><div class="nn">${esc(n.name)}</div>
+  return `<div class="nemcard">${n.img?`<div class="nemimg"><img src="${IMG(n)}" alt="${esc(n.name)}" loading="lazy" onerror="this.parentNode.remove()"></div>`:''}${rr?`<button class="reroll" ${rr} aria-label="Reroll nemesis">↻</button>`:''}<span class="tag">${meta||'Nemesis'}</span><div class="nn">${esc(n.name)}</div>
   <div class="stats"><span class="stat"><b>${n.hp}</b> life</span><span class="stat">Difficulty <b>${n.diff}</b></span><span class="stat">Tier <b>${n.tier}</b></span><span class="stat">${esc(EXN[n.ex])}</span></div></div>`};
 const mageHTML=(id,rr)=>{const m=MAGEI[id];if(!m)return '';return `<div class="item mage${rr?'':' static'}"><span class="ic">${esc(m.name[0])}</span><span class="nm">${esc(m.name)}<span class="mt">${esc(m.title||'')}${m.title?' · ':''}${esc(EXN[m.ex])}</span></span>${rr?`<button class="rr" ${rr} aria-label="Reroll ${esc(m.name)}">↻</button>`:''}</div>`};
 const cardHTML=(id,t,rr)=>{const c=CARDI[id];const type=c?c.type:t.type;
